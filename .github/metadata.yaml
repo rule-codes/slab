@@ -1,0 +1,8 @@
+description: "Fixed-capacity, heap-backed slot storage with O(1) bitmap-tracked insert and remove at consumer-chosen indices for Swift."
+topics:
+  - molecules
+  - slab
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
