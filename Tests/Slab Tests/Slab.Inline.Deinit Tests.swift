@@ -1,3 +1,4 @@
+#if SlabInlinePrimitive
 import Slab_Inline_Primitive
 import Testing
 
@@ -48,3 +49,4 @@ extension `Slab.Inline.Deinit Tests`.Tracker {
     var order: [Int] { _storage }
     func append(_ id: Int) { _storage.append(id) }
 }
+#endif

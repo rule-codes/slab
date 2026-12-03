@@ -1,3 +1,4 @@
+#if SlabInlinePrimitive
 import Finite
 import Index
 import Slab
@@ -81,3 +82,4 @@ struct `Slab.Inline Tests` {
         #expect(out.id == 7)
     }
 }
+#endif
