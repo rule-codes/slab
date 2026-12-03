@@ -1,7 +1,7 @@
 #if SlabInlinePrimitive
     import Bit
     public import Buffer
-    public import Buffer_Slab_Inline
+    public import Buffer_Slab
     public import Finite
     public import Index
     public import Memory

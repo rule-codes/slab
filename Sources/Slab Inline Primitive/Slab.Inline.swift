@@ -1,6 +1,6 @@
 #if SlabInlinePrimitive
     public import Buffer
-    public import Buffer_Slab_Inline
+    public import Buffer_Slab
     public import Memory
     public import Memory_Allocator
     public import Slab_Primitive

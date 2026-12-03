@@ -46,14 +46,7 @@ let package = Package(
             url: "https://github.com/rule-codes/sequence",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/buffer",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/buffer-slab",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Slab"]),
 
         .package(
             url: "https://github.com/rule-codes/storage",
@@ -76,17 +69,11 @@ let package = Package(
                 .product(name: "Buffer", package: "buffer"),
 
                 .product(name: "Bit", package: "bit"),
-                .product(name: "Buffer Slab", package: "buffer-slab"),
+                .product(name: "Buffer Slab", package: "buffer"),
                 .product(name: "Index", package: "index"),
-                .product(
-                    name: "Storage",
-                    package: "storage"
-                ),
+                .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory Allocator Protocol", package: "memory"),
             ]
         ),
@@ -96,22 +83,13 @@ let package = Package(
             dependencies: [
                 .target(name: "Slab Primitive"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(
-                    name: "Buffer Slab Inline",
-                    package: "buffer-slab"
-                ),
+                .product(name: "Buffer Slab", package: "buffer"),
                 .product(name: "Bit", package: "bit"),
                 .product(name: "Finite", package: "finite", condition: .when(traits: ["SlabInlinePrimitive"])),
                 .product(name: "Index", package: "index"),
-                .product(
-                    name: "Storage",
-                    package: "storage"
-                ),
+                .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
             ]
         ),
 
@@ -120,18 +98,12 @@ let package = Package(
             dependencies: [
                 .target(name: "Slab Primitive"),
                 .product(name: "Bit", package: "bit"),
-                .product(name: "Buffer Slab", package: "buffer-slab"),
+                .product(name: "Buffer Slab", package: "buffer"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Sequence", package: "sequence"),
-                .product(
-                    name: "Storage",
-                    package: "storage"
-                ),
+                .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
             ]
         ),
 
@@ -140,10 +112,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Slab"),
                 .target(name: "Slab Inline Primitive"),
-                .product(
-                    name: "Buffer Test Support",
-                    package: "buffer"
-                ),
+                .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Index Test Support", package: "index"),
             ]
         ),
@@ -159,18 +128,9 @@ let package = Package(
                     condition: .when(traits: ["SlabInlinePrimitive"])
                 ),
                 .product(name: "Bit Test Support", package: "bit"),
-                .product(
-                    name: "Buffer Test Support",
-                    package: "buffer"
-                ),
-                .product(
-                    name: "Collection Test Support",
-                    package: "collection"
-                ),
-                .product(
-                    name: "Sequence Test Support",
-                    package: "sequence"
-                ),
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Collection Test Support", package: "collection"),
+                .product(name: "Sequence Test Support", package: "sequence"),
             ],
             path: "Tests/Support"
         ),
