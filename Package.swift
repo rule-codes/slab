@@ -24,7 +24,7 @@ let package = Package(
         .trait(name: "SlabInlinePrimitive", description: "Slab Inline Primitive and the dependencies only it needs")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Bit", "Ordinal", "Difference"]),
+        .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Ordinal", "Difference"]),
         .package(
             url: "https://github.com/rule-codes/index",
             branch: "main"
@@ -60,14 +60,7 @@ let package = Package(
             branch: "main",
             traits: ["Memory"]
         ),
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main"),
 
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
@@ -92,9 +85,9 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
-                .product(name: "Memory Allocator Protocol", package: "memory-allocation"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
             ]
         ),
 
@@ -117,7 +110,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
             ]
         ),
@@ -137,7 +130,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
             ]
         ),
