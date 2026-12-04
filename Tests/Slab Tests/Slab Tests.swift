@@ -1,6 +1,12 @@
+import Cardinal
+import Finite
+import Index
+import Ordinal
+import Slab
+import Slab_Inline
+import Storage
+import Tagged
 import Testing
-
-@testable import Slab
 
 @Suite
 struct `Slab Tests` {
@@ -134,14 +140,14 @@ struct `Slab Tests` {
     }
 
     @Test
-    func `firstVacant returns first empty slot`() throws {
+    func `vacancy returns first empty slot`() throws {
         var slab = Slab<Int>(minimumCapacity: 3)
         let i0 = try slab.insert(10)
         _ = try slab.insert(20)
 
         _ = try slab.remove(at: i0)
 
-        let vacant = slab.firstVacant()
+        let vacant = slab.vacancy()
         #expect(vacant == i0)
     }
 
@@ -151,10 +157,10 @@ struct `Slab Tests` {
 
         while !slab.isFull() {
 
-            slab.insert(0, __unchecked: slab.firstVacant()!)
+            slab.insert(0, __unchecked: slab.vacancy()!)
         }
         let full = slab.isFull()
-        let vacant = slab.firstVacant()
+        let vacant = slab.vacancy()
         #expect(full == true)
         #expect(vacant == nil)
     }

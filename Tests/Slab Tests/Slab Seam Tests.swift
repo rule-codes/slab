@@ -1,12 +1,13 @@
+import Cardinal
+import Finite
+import Index
+import Ordinal
+import Slab
+import Slab_Inline
+import Tagged
 import Testing
 
-@testable import Slab
-
-@Suite
-struct `Slab Seam Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
+extension `Slab Tests`.Integration {
 
     @Test
     func `[DS-024]-style L1: count == occupancy == #occupied at every step`() throws {
@@ -78,7 +79,7 @@ struct `Slab Seam Tests` {
         _ = try slab.insert(2)
         _ = try slab.remove(at: a)
 
-        let vacant = slab.firstVacant()
+        let vacant = slab.vacancy()
         #expect(vacant == a)
 
         try slab.insert(9, at: a)
@@ -94,11 +95,11 @@ struct `Slab Seam Tests` {
 
         while !slab.isFull() {
 
-            slab.insert(0, __unchecked: slab.firstVacant()!)
+            slab.insert(0, __unchecked: slab.vacancy()!)
         }
 
         #expect(throws: Slab<Int>.Error.full) { _ = try slab.insert(7) }
-        let vacant = slab.firstVacant()
+        let vacant = slab.vacancy()
         #expect(vacant == nil)
 
         var fresh = Slab<Int>(minimumCapacity: 4)

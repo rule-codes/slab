@@ -1,6 +1,11 @@
+import Cardinal
+import Finite
+import Index
+import Ordinal
+import Slab
+import Slab_Inline
+import Tagged
 import Testing
-
-@testable import Slab
 
 private struct SplitMix64: RandomNumberGenerator {
     var state: UInt64
@@ -17,11 +22,7 @@ extension SplitMix64 {
     }
 }
 
-@Suite
-struct `Slab Differential Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
+extension `Slab Tests`.Integration {
 
     @Test
     func `600 mixed ops: duplicates, interleaved insert/remove/update/peek, slot reuse`() throws {

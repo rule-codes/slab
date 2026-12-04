@@ -1,8 +1,11 @@
-#if SlabInlinePrimitive
+#if Finite
+    import Cardinal
     import Finite
     import Index
+    import Ordinal
     import Slab
-    import Slab_Inline_Primitive
+    import Slab_Inline
+    import Tagged
     import Testing
 
     @Suite
@@ -19,15 +22,15 @@
             #expect(startEmpty)
             #expect(!startFull)
 
-            let i0 = Index<Int>.Bounded<4>(0)
-            let i1 = Index<Int>.Bounded<4>(1)
+            let i0 = try #require(Index<Int>.Bounded<4>(Index<Int>(0)))
+            let i1 = try #require(Index<Int>.Bounded<4>(Index<Int>(1)))
 
             try slab.insert(10, at: i0)
             try slab.insert(20, at: i1)
             let two = slab.count
             let occ0 = slab.isOccupied(at: i0)
             let peek0 = slab.peek(at: i0)
-            #expect(two == Index<Int>.Count(2))
+            #expect(two == 2)
             #expect(occ0)
             #expect(peek0 == 10)
 
@@ -74,7 +77,7 @@
         @Test
         func `Move-only element surface — insert, remove reachable`() throws {
             var slab = Slab<Move>.Inline<4>()
-            let i0 = Index<Move>.Bounded<4>(0)
+            let i0 = try #require(Index<Move>.Bounded<4>(Index<Move>(0)))
             try slab.insert(Move(id: 7), at: i0)
             let occ = slab.isOccupied(at: i0)
             #expect(occ)

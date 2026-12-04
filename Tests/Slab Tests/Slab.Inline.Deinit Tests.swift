@@ -1,8 +1,11 @@
-#if SlabInlinePrimitive
-    import Slab_Inline_Primitive
+#if Finite
+    import Cardinal
+    import Finite
+    import Ordinal
+    import Slab
+    import Slab_Inline
+    import Tagged
     import Testing
-
-    @testable import Slab
 
     @Suite
     struct `Slab.Inline.Deinit Tests` {
