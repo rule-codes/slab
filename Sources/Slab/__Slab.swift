@@ -5,6 +5,26 @@ public import Index
 public import Memory
 public import Storage
 
+@_documentation(visibility: public)
+@frozen
+public struct __Slab<S: ~Copyable>: ~Copyable {
+
+    @usableFromInline
+    package var column: S
+
+    @inlinable
+    public init(column: consuming S) { self.column = column }
+}
+
+extension __Slab where S: ~Copyable {
+
+    @inlinable
+    public consuming func take() -> S { column }
+}
+
+extension __Slab: Copyable where S: Copyable {}
+extension __Slab: Sendable where S: Sendable & ~Copyable {}
+
 extension __Slab where S: ~Copyable, S: Buffer.`Protocol` {
 
     @inlinable
@@ -55,9 +75,16 @@ extension __Slab where S: ~Copyable {
     }
 
     @inlinable
-    public func firstVacant<E: ~Copyable>() -> Index<E>?
+    public func vacancy<E: ~Copyable>() -> Index<E>?
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
         column.vacancy()?.retag(E.self)
+    }
+
+    @available(*, deprecated, renamed: "vacancy()")
+    @inlinable
+    public func firstVacant<E: ~Copyable>() -> Index<E>?
+    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
+        vacancy()
     }
 }
 
@@ -112,7 +139,7 @@ extension __Slab where S: ~Copyable {
         _ element: consuming E
     ) throws(Error) -> Index<E>
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        guard let slot: Index<E> = firstVacant() else {
+        guard let slot: Index<E> = vacancy() else {
             throw .full
         }
         column.insert(consume element, at: slot.retag(Bit.self))
@@ -136,5 +163,25 @@ extension __Slab where S: ~Copyable {
     public mutating func removeAll<E: ~Copyable>()
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
         column.removeAll()
+    }
+}
+
+extension __Slab where S: ~Copyable {
+
+    @inlinable
+    public mutating func drain<E: ~Copyable>(_ body: (consuming E) -> Void)
+    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
+        column.drain(body)
+    }
+}
+
+extension __Slab where S: ~Copyable {
+
+    @inlinable
+    public func peek<E>(at index: Index<E>) -> E?
+    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
+        let slot = index.retag(Bit.self)
+        guard column.isOccupied(at: slot) else { return nil }
+        return column.peek(at: slot)
     }
 }

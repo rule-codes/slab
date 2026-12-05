@@ -1,12 +1,18 @@
-#if SlabInlinePrimitive
+#if Finite
     import Bit
     public import Buffer
     public import Buffer_Slab
     public import Finite
     public import Index
     public import Memory
-    public import Slab_Primitive
+    public import Slab
     public import Storage
+
+    extension __Slab where S: ~Copyable, S: Buffer.`Protocol` {
+
+        public typealias Inline<let n: Int> =
+            __Slab<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<S.Element>>.Slab.Inline<n>>
+    }
 
     extension __Slab where S: ~Copyable {
 
@@ -34,9 +40,16 @@
         }
 
         @inlinable
-        public func firstVacant<E: ~Copyable, let n: Int>() -> Index<E>.Bounded<n>?
+        public func vacancy<E: ~Copyable, let n: Int>() -> Index<E>.Bounded<n>?
         where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
             column.vacancy().flatMap { $0.retag(E.self).bounded() as Index<E>.Bounded<n>? }
+        }
+
+        @available(*, deprecated, renamed: "vacancy()")
+        @inlinable
+        public func firstVacant<E: ~Copyable, let n: Int>() -> Index<E>.Bounded<n>?
+        where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
+            vacancy()
         }
     }
 
@@ -87,7 +100,7 @@
             _ element: consuming E
         ) throws(Error) -> Index<E>.Bounded<n>
         where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
-            guard let slot: Index<E>.Bounded<n> = firstVacant() else { throw .full }
+            guard let slot: Index<E>.Bounded<n> = vacancy() else { throw .full }
             column.insert(consume element, at: Index<Bit>(slot.retag(Bit.self)))
             return slot
         }
