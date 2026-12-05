@@ -22,8 +22,8 @@
             #expect(startEmpty)
             #expect(!startFull)
 
-            let i0 = try #require(Index<Int>.Bounded<4>(Index<Int>(0)))
-            let i1 = try #require(Index<Int>.Bounded<4>(Index<Int>(1)))
+            let i0 = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<4>?)
+            let i1 = try #require(Index<Int>(1).bounded() as Index<Int>.Bounded<4>?)
 
             try slab.insert(10, at: i0)
             try slab.insert(20, at: i1)
@@ -77,7 +77,7 @@
         @Test
         func `Move-only element surface — insert, remove reachable`() throws {
             var slab = Slab<Move>.Inline<4>()
-            let i0 = try #require(Index<Move>.Bounded<4>(Index<Move>(0)))
+            let i0 = try #require(Index<Move>(0).bounded() as Index<Move>.Bounded<4>?)
             try slab.insert(Move(id: 7), at: i0)
             let occ = slab.isOccupied(at: i0)
             #expect(occ)

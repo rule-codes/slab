@@ -3,8 +3,6 @@ public import Buffer
 public import Buffer_Slab
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 public import Storage
 
 extension __Slab where S: ~Copyable, S: Buffer.`Protocol` {
@@ -59,7 +57,7 @@ extension __Slab where S: ~Copyable {
     @inlinable
     public func firstVacant<E: ~Copyable>() -> Index<E>?
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        column.firstVacant()?.retag(E.self)
+        column.vacancy()?.retag(E.self)
     }
 }
 

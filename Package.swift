@@ -73,8 +73,6 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Memory Allocator Protocol", package: "memory"),
             ]
         ),
 
@@ -89,7 +87,6 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
             ]
         ),
 
@@ -103,7 +100,6 @@ let package = Package(
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
             ]
         ),
 
@@ -123,11 +119,11 @@ let package = Package(
                 .target(name: "Slab"),
                 .product(name: "Index Test Support", package: "index"),
                 .product(
-                    name: "Finite Test Support",
+                    name: "Finite",
                     package: "finite",
                     condition: .when(traits: ["SlabInlinePrimitive"])
                 ),
-                .product(name: "Bit Test Support", package: "bit"),
+                .product(name: "Bit", package: "bit"),
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Collection Test Support", package: "collection"),
                 .product(name: "Sequence Test Support", package: "sequence"),

@@ -5,7 +5,6 @@
     public import Finite
     public import Index
     public import Memory
-    public import Memory_Allocator
     public import Slab_Primitive
     public import Storage
 
@@ -37,7 +36,7 @@
         @inlinable
         public func firstVacant<E: ~Copyable, let n: Int>() -> Index<E>.Bounded<n>?
         where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
-            column.firstVacant().flatMap { Index<E>.Bounded<n>($0.retag(E.self)) }
+            column.vacancy().flatMap { $0.retag(E.self).bounded() as Index<E>.Bounded<n>? }
         }
     }
 
