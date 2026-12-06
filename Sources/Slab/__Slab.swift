@@ -79,13 +79,6 @@ extension __Slab where S: ~Copyable {
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
         column.vacancy()?.retag(E.self)
     }
-
-    @available(*, deprecated, renamed: "vacancy()")
-    @inlinable
-    public func firstVacant<E: ~Copyable>() -> Index<E>?
-    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        vacancy()
-    }
 }
 
 extension __Slab where S: ~Copyable {

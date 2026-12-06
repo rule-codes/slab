@@ -44,13 +44,6 @@
         where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
             column.vacancy().flatMap { $0.retag(E.self).bounded() as Index<E>.Bounded<n>? }
         }
-
-        @available(*, deprecated, renamed: "vacancy()")
-        @inlinable
-        public func firstVacant<E: ~Copyable, let n: Int>() -> Index<E>.Bounded<n>?
-        where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
-            vacancy()
-        }
     }
 
     extension __Slab where S: ~Copyable {
