@@ -1,6 +1,6 @@
 # slab
 
-Use this package when you need a fixed-capacity container of `~Copyable` or Copyable elements that hands out an index on insertion and keeps every element at that index until it is removed, such as a table of live handles, connections or tasks addressed by slot. Start from `Slab<E>`, whose storage is heap-allocated, or from `Slab<E>.Inline<n>` (in `Slab Inline`, with the trait `Finite`) when the capacity is a compile-time constant and the storage should live inline, addressed by `Index<E>.Bounded<n>`. Both are spellings of `__Slab`; use the `Buffer Slab` library of swift-buffer-slab directly only when you need the raw occupancy-bitmap column that `__Slab` wraps, without its checked operations.
+Use this package when you need a fixed-capacity container of `~Copyable` or Copyable elements that hands out an index on insertion and keeps every element at that index until it is removed, such as a table of live handles, connections or tasks addressed by slot. Start from `Slab<E>`, whose storage is heap-allocated, or from `Slab<E>.Inline<n>` (in `Slab Inline`, with the trait `Finite`) when the capacity is a compile-time constant and the storage should live inline, addressed by `Index<E>.Bounded<n>`. Both are spellings of `__Slab`; use the `Buffer Slab` library of Buffer Slab directly only when you need the raw occupancy-bitmap column that `__Slab` wraps, without its checked operations.
 
 ## Laws
 
