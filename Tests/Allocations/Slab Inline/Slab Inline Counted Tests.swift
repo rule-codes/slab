@@ -61,9 +61,10 @@
         func `__Slab.insert(_:) inline by hand`() {
             var slab = Self.inlineFilled()
             Self.record("__Slab.insert(_:)", expected: 0) {
-                if let index: Index<Swift.Int>.Bounded<4> = try? slab.insert(Self.inlineElement) {
+                do {
+                    let index: Index<Swift.Int>.Bounded<4> = try slab.insert(Self.inlineElement)
                     Benchmark.consume(slab.remove(__unchecked: index))
-                }
+                } catch {}
             }
         }
 
@@ -71,7 +72,7 @@
         func `__Slab.insert(_:at:) inline by hand`() {
             var slab = Self.inlineFilled()
             Self.record("__Slab.insert(_:at:)", expected: 0) {
-                try? slab.insert(Self.inlineElement, at: Self.inlineSpare)
+                do { try slab.insert(Self.inlineElement, at: Self.inlineSpare) } catch {}
                 Benchmark.consume(slab.remove(__unchecked: Self.inlineSpare))
             }
         }
@@ -90,7 +91,7 @@
             var slab = Self.inlineFilled()
             Self.record("__Slab.remove(at:)", expected: 0) {
                 slab.insert(Self.inlineElement, __unchecked: Self.inlineSpare)
-                Benchmark.consume(try? slab.remove(at: Self.inlineSpare))
+                do { Benchmark.consume(try slab.remove(at: Self.inlineSpare)) } catch {}
             }
         }
 
@@ -107,7 +108,7 @@
         func `__Slab.update(at:with:) inline by hand`() {
             var slab = Self.inlineFilled()
             Self.record("__Slab.update(at:with:)", expected: 0) {
-                Benchmark.consume(try? slab.update(at: Self.inlineSlot, with: Self.inlineElement))
+                do { Benchmark.consume(try slab.update(at: Self.inlineSlot, with: Self.inlineElement)) } catch {}
             }
         }
 

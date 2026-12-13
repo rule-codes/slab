@@ -11,8 +11,8 @@
 
         static func filled() -> Slab<Swift.Int> {
             var slab = Slab<Swift.Int>(minimumCapacity: 8)
-            try? slab.insert(3, at: Index<Swift.Int>(0))
-            try? slab.insert(5, at: Self.slot)
+            do { try slab.insert(3, at: Index<Swift.Int>(0)) } catch {}
+            do { try slab.insert(5, at: Self.slot) } catch {}
             return slab
         }
 
@@ -97,9 +97,10 @@
         func `__Slab.insert(_:) by hand`() {
             var slab = Self.filled()
             Self.record("__Slab.insert(_:)", expected: 0) {
-                if let index = try? slab.insert(Self.element) {
+                do {
+                    let index = try slab.insert(Self.element)
                     Benchmark.consume(slab.remove(__unchecked: index))
-                }
+                } catch {}
             }
         }
 
@@ -108,7 +109,7 @@
             var slab = Self.filled()
             let index = Index<Swift.Int>(4)
             Self.record("__Slab.insert(_:at:)", expected: 0) {
-                try? slab.insert(Self.element, at: index)
+                do { try slab.insert(Self.element, at: index) } catch {}
                 Benchmark.consume(slab.remove(__unchecked: index))
             }
         }
@@ -129,7 +130,7 @@
             let index = Index<Swift.Int>(4)
             Self.record("__Slab.remove(at:)", expected: 0) {
                 slab.insert(Self.element, __unchecked: index)
-                Benchmark.consume(try? slab.remove(at: index))
+                do { Benchmark.consume(try slab.remove(at: index)) } catch {}
             }
         }
 
@@ -147,7 +148,7 @@
         func `__Slab.update(at:with:) by hand`() {
             var slab = Self.filled()
             Self.record("__Slab.update(at:with:)", expected: 0) {
-                Benchmark.consume(try? slab.update(at: Self.slot, with: Self.element))
+                do { Benchmark.consume(try slab.update(at: Self.slot, with: Self.element)) } catch {}
             }
         }
 
