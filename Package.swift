@@ -48,13 +48,13 @@ let package = Package(
             name: "Slab Inline",
             dependencies: [
                 .target(name: "Slab"),
-                .product(name: "Bit", package: "bit"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Slab", package: "buffer"),
-                .product(name: "Finite", package: "finite"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Storage", package: "storage"),
+                .product(name: "Bit", package: "bit", condition: .when(traits: ["Finite"])),
+                .product(name: "Buffer", package: "buffer", condition: .when(traits: ["Finite"])),
+                .product(name: "Buffer Slab", package: "buffer", condition: .when(traits: ["Finite"])),
+                .product(name: "Finite", package: "finite", condition: .when(traits: ["Finite"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Finite"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Finite"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Finite"])),
             ]
         ),
         .testTarget(
