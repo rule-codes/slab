@@ -70,6 +70,22 @@
             #expect(empty)
         }
 
+        @Test
+        func `Unchecked insert and remove fill and vacate only their slot`() throws {
+            var slab = Slab<Int>.Inline<4>()
+            let i0 = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<4>?)
+            let i2 = try #require(Index<Int>(2).bounded() as Index<Int>.Bounded<4>?)
+
+            slab.insert(10, __unchecked: i0)
+            slab.insert(20, __unchecked: i2)
+            let removed = slab.remove(__unchecked: i0)
+            let first = slab.isOccupied(at: i0)
+            let kept = slab.peek(at: i2)
+            #expect(removed == 10)
+            #expect(!first)
+            #expect(kept == 20)
+        }
+
         struct Move: ~Copyable {
             let id: Int
         }

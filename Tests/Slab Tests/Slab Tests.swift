@@ -166,6 +166,30 @@ struct `Slab Tests` {
     }
 
     @Test
+    func `an unchecked removal gives the element back and vacates only its slot`() {
+        var slab = Slab<Int>(minimumCapacity: 4)
+        slab.insert(10, __unchecked: 0)
+        slab.insert(20, __unchecked: 2)
+
+        let removed = slab.remove(__unchecked: 0)
+        let first = slab.isOccupied(at: 0)
+        let kept = slab.peek(at: 2)
+        #expect(removed == 10)
+        #expect(!first)
+        #expect(kept == 20)
+    }
+
+    @Test
+    func `take gives back the column with its elements`() throws {
+        var slab = Slab<Int>(minimumCapacity: 4)
+        let index = try slab.insert(10)
+
+        let rebuilt = __Slab(column: slab.take())
+        let kept = rebuilt.peek(at: index)
+        #expect(kept == 10)
+    }
+
+    @Test
     func `slot reuse after removal`() throws {
         var slab = Slab<Int>(minimumCapacity: 4)
         let slot = try slab.insert(10)
