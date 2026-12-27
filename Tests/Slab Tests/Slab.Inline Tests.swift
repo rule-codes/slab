@@ -87,30 +87,15 @@
             #expect(throws: Slab<Int>.Inline<2>.Error.vacant) { try slab.update(at: index, with: 1) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `Unchecked insert at an occupied slot and removal at a vacant one stop`() async {
-            await #expect(processExitsWith: .failure) {
-                var slab = Slab<Int>.Inline<2>()
-                let index = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<2>?)
-                slab.insert(1, __unchecked: index)
-                slab.insert(2, __unchecked: index)
-            }
-            await #expect(processExitsWith: .failure) {
-                var slab = Slab<Int>.Inline<2>()
-                let index = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<2>?)
-                _ = slab.remove(__unchecked: index)
-            }
-        }
-
         @Test
-        func `Unchecked insert and remove fill and vacate only their slot`() throws {
+        func `insert and remove fill and vacate only their slot`() throws {
             var slab = Slab<Int>.Inline<4>()
             let i0 = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<4>?)
             let i2 = try #require(Index<Int>(2).bounded() as Index<Int>.Bounded<4>?)
 
-            slab.insert(10, __unchecked: i0)
-            slab.insert(20, __unchecked: i2)
-            let removed = slab.remove(__unchecked: i0)
+            try slab.insert(10, at: i0)
+            try slab.insert(20, at: i2)
+            let removed = try slab.remove(at: i0)
             let first = slab.isOccupied(at: i0)
             let kept = slab.peek(at: i2)
             #expect(removed == 10)

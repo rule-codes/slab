@@ -57,19 +57,7 @@
             do throws(S.Error) {
                 try column.insert(consume element, at: Index<Bit>(index.retag(Bit.self)))
             } catch {
-                throw error == .occupied ? .occupied : .bounds
-            }
-        }
-
-        @inlinable
-        public mutating func insert<E: ~Copyable, let n: Int>(
-            _ element: consuming E,
-            __unchecked index: Index<E>.Bounded<n>
-        ) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
-            do throws(S.Error) {
-                try column.insert(consume element, at: Index<Bit>(index.retag(Bit.self)))
-            } catch {
-                preconditionFailure("insert at a slot that is occupied or outside the slab")
+                throw .occupied
             }
         }
 
@@ -79,16 +67,6 @@
         ) throws(Error) -> E
         where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
             guard let element = column.remove(at: Index<Bit>(index.retag(Bit.self))) else { throw .vacant }
-            return element
-        }
-
-        @inlinable
-        public mutating func remove<E: ~Copyable, let n: Int>(
-            __unchecked index: Index<E>.Bounded<n>
-        ) -> E where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Inline<n> {
-            guard let element = column.remove(at: Index<Bit>(index.retag(Bit.self))) else {
-                preconditionFailure("remove at a slot that is vacant or outside the slab")
-            }
             return element
         }
     }

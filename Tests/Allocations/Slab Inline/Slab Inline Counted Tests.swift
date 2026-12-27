@@ -5,16 +5,13 @@
     import Testing
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let inlineSlot: Index<Swift.Int>.Bounded<4> = Index<Swift.Int>(1).bounded()!
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let inlineSpare: Index<Swift.Int>.Bounded<4> = Index<Swift.Int>(3).bounded()!
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let inlineElement: Swift.Int = 7
+        static let inlineSlot: Index<Swift.Int>.Bounded<4> = Index<Swift.Int>(1).bounded()!
+        static let inlineSpare: Index<Swift.Int>.Bounded<4> = Index<Swift.Int>(3).bounded()!
+        static let inlineElement: Swift.Int = 7
 
         static func inlineFilled() -> Slab<Swift.Int>.Inline<4> {
             var slab = Slab<Swift.Int>.Inline<4>()
-            slab.insert(5, __unchecked: Self.inlineSlot)
+            do { try slab.insert(5, at: Self.inlineSlot) } catch {}
             return slab
         }
 
@@ -63,7 +60,7 @@
             Self.record("__Slab.insert(_:)", expected: 0) {
                 do {
                     let index: Index<Swift.Int>.Bounded<4> = try slab.insert(Self.inlineElement)
-                    Benchmark.consume(slab.remove(__unchecked: index))
+                    Benchmark.consume(try slab.remove(at: index))
                 } catch {}
             }
         }
@@ -73,16 +70,7 @@
             var slab = Self.inlineFilled()
             Self.record("__Slab.insert(_:at:)", expected: 0) {
                 do { try slab.insert(Self.inlineElement, at: Self.inlineSpare) } catch {}
-                Benchmark.consume(slab.remove(__unchecked: Self.inlineSpare))
-            }
-        }
-
-        @Test
-        func `__Slab.insert(_:__unchecked:) inline by hand`() {
-            var slab = Self.inlineFilled()
-            Self.record("__Slab.insert(_:__unchecked:)", expected: 0) {
-                slab.insert(Self.inlineElement, __unchecked: Self.inlineSpare)
-                Benchmark.consume(slab.remove(__unchecked: Self.inlineSpare))
+                do { Benchmark.consume(try slab.remove(at: Self.inlineSpare)) } catch {}
             }
         }
 
@@ -90,17 +78,8 @@
         func `__Slab.remove(at:) inline by hand`() {
             var slab = Self.inlineFilled()
             Self.record("__Slab.remove(at:)", expected: 0) {
-                slab.insert(Self.inlineElement, __unchecked: Self.inlineSpare)
+                do { try slab.insert(Self.inlineElement, at: Self.inlineSpare) } catch {}
                 do { Benchmark.consume(try slab.remove(at: Self.inlineSpare)) } catch {}
-            }
-        }
-
-        @Test
-        func `__Slab.remove(__unchecked:) inline by hand`() {
-            var slab = Self.inlineFilled()
-            Self.record("__Slab.remove(__unchecked:)", expected: 0) {
-                slab.insert(Self.inlineElement, __unchecked: Self.inlineSpare)
-                Benchmark.consume(slab.remove(__unchecked: Self.inlineSpare))
             }
         }
 
@@ -116,7 +95,7 @@
         func `__Slab.removeAll() inline by hand`() {
             var slab = Self.inlineFilled()
             Self.record("__Slab.removeAll()", expected: 0) {
-                slab.insert(Self.inlineElement, __unchecked: Self.inlineSpare)
+                do { try slab.insert(Self.inlineElement, at: Self.inlineSpare) } catch {}
                 slab.removeAll()
                 Benchmark.consume(slab.isFull())
             }

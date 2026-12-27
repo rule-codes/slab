@@ -95,7 +95,7 @@ extension `Slab Tests`.Integration {
 
         while !slab.isFull() {
 
-            slab.insert(0, __unchecked: slab.vacancy()!)
+            try slab.insert(0)
         }
 
         #expect(throws: Slab<Int>.Error.full) { _ = try slab.insert(7) }

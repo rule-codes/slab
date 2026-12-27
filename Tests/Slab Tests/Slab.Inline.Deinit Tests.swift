@@ -13,7 +13,7 @@
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
 
-        final class Tracker: @unchecked Sendable {
+        final class Tracker {
             private var _storage: [Int] = []
         }
 

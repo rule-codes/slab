@@ -4,10 +4,8 @@
     import Testing
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let slot = Index<Swift.Int>(1)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let element: Swift.Int = 7
+        static let slot = Index<Swift.Int>(1)
+        static let element: Swift.Int = 7
 
         static func filled() -> Slab<Swift.Int> {
             var slab = Slab<Swift.Int>(minimumCapacity: 8)
@@ -99,7 +97,7 @@
             Self.record("__Slab.insert(_:)", expected: 0) {
                 do {
                     let index = try slab.insert(Self.element)
-                    Benchmark.consume(slab.remove(__unchecked: index))
+                    Benchmark.consume(try slab.remove(at: index))
                 } catch {}
             }
         }
@@ -110,17 +108,7 @@
             let index = Index<Swift.Int>(4)
             Self.record("__Slab.insert(_:at:)", expected: 0) {
                 do { try slab.insert(Self.element, at: index) } catch {}
-                Benchmark.consume(slab.remove(__unchecked: index))
-            }
-        }
-
-        @Test
-        func `__Slab.insert(_:__unchecked:) by hand`() {
-            var slab = Self.filled()
-            let index = Index<Swift.Int>(4)
-            Self.record("__Slab.insert(_:__unchecked:)", expected: 0) {
-                slab.insert(Self.element, __unchecked: index)
-                Benchmark.consume(slab.remove(__unchecked: index))
+                do { Benchmark.consume(try slab.remove(at: index)) } catch {}
             }
         }
 
@@ -129,18 +117,8 @@
             var slab = Self.filled()
             let index = Index<Swift.Int>(4)
             Self.record("__Slab.remove(at:)", expected: 0) {
-                slab.insert(Self.element, __unchecked: index)
+                do { try slab.insert(Self.element, at: index) } catch {}
                 do { Benchmark.consume(try slab.remove(at: index)) } catch {}
-            }
-        }
-
-        @Test
-        func `__Slab.remove(__unchecked:) by hand`() {
-            var slab = Self.filled()
-            let index = Index<Swift.Int>(4)
-            Self.record("__Slab.remove(__unchecked:)", expected: 0) {
-                slab.insert(Self.element, __unchecked: index)
-                Benchmark.consume(slab.remove(__unchecked: index))
             }
         }
 
@@ -156,7 +134,7 @@
         func `__Slab.removeAll() by hand`() {
             var slab = Self.filled()
             Self.record("__Slab.removeAll()", expected: 3) {
-                slab.insert(Self.element, __unchecked: Index<Swift.Int>(4))
+                do { try slab.insert(Self.element, at: Index<Swift.Int>(4)) } catch {}
                 slab.removeAll()
                 Benchmark.consume(slab.isEmpty)
             }
@@ -166,7 +144,7 @@
         func `__Slab.drain(_:) by hand`() {
             var slab = Self.filled()
             Self.record("__Slab.drain(_:)", expected: 3) {
-                slab.insert(Self.element, __unchecked: Index<Swift.Int>(4))
+                do { try slab.insert(Self.element, at: Index<Swift.Int>(4)) } catch {}
                 slab.drain { Benchmark.consume($0) }
                 Benchmark.consume(slab.isEmpty)
             }

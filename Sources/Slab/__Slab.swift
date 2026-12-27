@@ -97,33 +97,11 @@ extension __Slab where S: ~Copyable {
     }
 
     @inlinable
-    public mutating func insert<E: ~Copyable>(
-        _ element: consuming E,
-        __unchecked index: Index<E>
-    ) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        do throws(S.Error) {
-            try column.insert(consume element, at: index.retag(Bit.self))
-        } catch {
-            preconditionFailure("insert at a slot that is occupied or outside the slab")
-        }
-    }
-
-    @inlinable
     public mutating func remove<E: ~Copyable>(
         at index: Index<E>
     ) throws(Error) -> E
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
         guard let element = column.remove(at: index.retag(Bit.self)) else { throw .vacant }
-        return element
-    }
-
-    @inlinable
-    public mutating func remove<E: ~Copyable>(
-        __unchecked index: Index<E>
-    ) -> E where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        guard let element = column.remove(at: index.retag(Bit.self)) else {
-            preconditionFailure("remove at a slot that is vacant or outside the slab")
-        }
         return element
     }
 }

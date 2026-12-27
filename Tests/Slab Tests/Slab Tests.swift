@@ -95,27 +95,6 @@ struct `Slab Tests` {
         #expect(count == 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `an unchecked insert stops at an occupied slot and past the last one`() async {
-        await #expect(processExitsWith: .failure) {
-            var slab = Slab<Int>(minimumCapacity: 1)
-            slab.insert(1, __unchecked: 0)
-            slab.insert(2, __unchecked: 0)
-        }
-        await #expect(processExitsWith: .failure) {
-            var slab = Slab<Int>(minimumCapacity: 1)
-            slab.insert(1, __unchecked: 1)
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `an unchecked removal stops at a vacant slot`() async {
-        await #expect(processExitsWith: .failure) {
-            var slab = Slab<Int>(minimumCapacity: 1)
-            _ = slab.remove(__unchecked: 0)
-        }
-    }
-
     @Test
     func `insert full throws`() throws {
         var slab = Slab<Int>(minimumCapacity: 1)
@@ -195,7 +174,7 @@ struct `Slab Tests` {
 
         while !slab.isFull() {
 
-            slab.insert(0, __unchecked: slab.vacancy()!)
+            try slab.insert(0)
         }
         let full = slab.isFull()
         let vacant = slab.vacancy()
@@ -204,12 +183,12 @@ struct `Slab Tests` {
     }
 
     @Test
-    func `an unchecked removal gives the element back and vacates only its slot`() {
+    func `a removal vacates only its slot`() throws {
         var slab = Slab<Int>(minimumCapacity: 4)
-        slab.insert(10, __unchecked: 0)
-        slab.insert(20, __unchecked: 2)
+        try slab.insert(10, at: 0)
+        try slab.insert(20, at: 2)
 
-        let removed = slab.remove(__unchecked: 0)
+        let removed = try slab.remove(at: 0)
         let first = slab.isOccupied(at: 0)
         let kept = slab.peek(at: 2)
         #expect(removed == 10)
