@@ -89,11 +89,11 @@ extension __Slab where S: ~Copyable {
         at index: Index<E>
     ) throws(Error)
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        let slot = index.retag(Bit.self)
-        guard !column.isOccupied(at: slot) else {
-            throw .occupied
+        do throws(S.Error) {
+            try column.insert(consume element, at: index.retag(Bit.self))
+        } catch {
+            throw error == .occupied ? .occupied : .bounds
         }
-        column.insert(consume element, at: slot)
     }
 
     @inlinable
@@ -101,7 +101,11 @@ extension __Slab where S: ~Copyable {
         _ element: consuming E,
         __unchecked index: Index<E>
     ) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        column.insert(consume element, at: index.retag(Bit.self))
+        do throws(S.Error) {
+            try column.insert(consume element, at: index.retag(Bit.self))
+        } catch {
+            preconditionFailure("insert at a slot that is occupied or outside the slab")
+        }
     }
 
     @inlinable
@@ -109,18 +113,18 @@ extension __Slab where S: ~Copyable {
         at index: Index<E>
     ) throws(Error) -> E
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        let slot = index.retag(Bit.self)
-        guard column.isOccupied(at: slot) else {
-            throw .vacant
-        }
-        return column.remove(at: slot)
+        guard let element = column.remove(at: index.retag(Bit.self)) else { throw .vacant }
+        return element
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable>(
         __unchecked index: Index<E>
     ) -> E where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        column.remove(at: index.retag(Bit.self))
+        guard let element = column.remove(at: index.retag(Bit.self)) else {
+            preconditionFailure("remove at a slot that is vacant or outside the slab")
+        }
+        return element
     }
 }
 
@@ -135,7 +139,7 @@ extension __Slab where S: ~Copyable {
         guard let slot: Index<E> = vacancy() else {
             throw .full
         }
-        column.insert(consume element, at: slot.retag(Bit.self))
+        try insert(consume element, at: slot)
         return slot
     }
 
@@ -145,11 +149,11 @@ extension __Slab where S: ~Copyable {
         with element: consuming E
     ) throws(Error) -> E
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        let slot = index.retag(Bit.self)
-        guard column.isOccupied(at: slot) else {
+        do throws(S.Error) {
+            return try column.update(at: index.retag(Bit.self), with: consume element)
+        } catch {
             throw .vacant
         }
-        return column.update(at: slot, with: consume element)
     }
 
     @inlinable
@@ -173,8 +177,6 @@ extension __Slab where S: ~Copyable {
     @inlinable
     public func peek<E>(at index: Index<E>) -> E?
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
-        let slot = index.retag(Bit.self)
-        guard column.isOccupied(at: slot) else { return nil }
-        return column.peek(at: slot)
+        column.peek(at: index.retag(Bit.self))
     }
 }

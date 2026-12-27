@@ -71,6 +71,38 @@
         }
 
         @Test
+        func `insert at an occupied slot throws and keeps the element`() throws {
+            var slab = Slab<Int>.Inline<2>()
+            let index: Index<Int>.Bounded<2> = try slab.insert(1)
+            #expect(throws: Slab<Int>.Inline<2>.Error.occupied) { try slab.insert(2, at: index) }
+            let kept = slab.peek(at: index)
+            #expect(kept == 1)
+        }
+
+        @Test
+        func `remove and update at a vacant slot throw`() throws {
+            var slab = Slab<Int>.Inline<2>()
+            let index = try #require(Index<Int>(1).bounded() as Index<Int>.Bounded<2>?)
+            #expect(throws: Slab<Int>.Inline<2>.Error.vacant) { try slab.remove(at: index) }
+            #expect(throws: Slab<Int>.Inline<2>.Error.vacant) { try slab.update(at: index, with: 1) }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `Unchecked insert at an occupied slot and removal at a vacant one stop`() async {
+            await #expect(processExitsWith: .failure) {
+                var slab = Slab<Int>.Inline<2>()
+                let index = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<2>?)
+                slab.insert(1, __unchecked: index)
+                slab.insert(2, __unchecked: index)
+            }
+            await #expect(processExitsWith: .failure) {
+                var slab = Slab<Int>.Inline<2>()
+                let index = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<2>?)
+                _ = slab.remove(__unchecked: index)
+            }
+        }
+
+        @Test
         func `Unchecked insert and remove fill and vacate only their slot`() throws {
             var slab = Slab<Int>.Inline<4>()
             let i0 = try #require(Index<Int>(0).bounded() as Index<Int>.Bounded<4>?)

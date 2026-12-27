@@ -78,6 +78,44 @@ struct `Slab Tests` {
         }
     }
 
+    @Test(arguments: [1, UInt.max])
+    func `an index outside the slab throws and changes nothing`(position: UInt) throws {
+        var slab = Slab<Int>(minimumCapacity: 1)
+        try slab.insert(42)
+        let outside = Index<Int>(Ordinal(position))
+
+        #expect(throws: Slab<Int>.Error.bounds) { try slab.insert(99, at: outside) }
+        #expect(throws: Slab<Int>.Error.vacant) { try slab.remove(at: outside) }
+        #expect(throws: Slab<Int>.Error.vacant) { try slab.update(at: outside, with: 99) }
+        let occupied = slab.isOccupied(at: outside)
+        let value = slab.peek(at: outside)
+        let count = slab.count
+        #expect(!occupied)
+        #expect(value == nil)
+        #expect(count == 1)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an unchecked insert stops at an occupied slot and past the last one`() async {
+        await #expect(processExitsWith: .failure) {
+            var slab = Slab<Int>(minimumCapacity: 1)
+            slab.insert(1, __unchecked: 0)
+            slab.insert(2, __unchecked: 0)
+        }
+        await #expect(processExitsWith: .failure) {
+            var slab = Slab<Int>(minimumCapacity: 1)
+            slab.insert(1, __unchecked: 1)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an unchecked removal stops at a vacant slot`() async {
+        await #expect(processExitsWith: .failure) {
+            var slab = Slab<Int>(minimumCapacity: 1)
+            _ = slab.remove(__unchecked: 0)
+        }
+    }
+
     @Test
     func `insert full throws`() throws {
         var slab = Slab<Int>(minimumCapacity: 1)

@@ -7,5 +7,7 @@ extension __Slab where S: ~Copyable {
         case vacant
 
         case occupied
+
+        case bounds
     }
 }
