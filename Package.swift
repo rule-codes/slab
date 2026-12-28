@@ -19,6 +19,7 @@ let package = Package(
         .trait(name: "Finite", description: "Slab Inline, the slab whose slots are stored inline, indexed by finite's bounded index")
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/finite", branch: "main", traits: ["Tagged"]),
         .package(url: "https://github.com/rule-codes/bit", branch: "main"),
@@ -65,6 +66,7 @@ let package = Package(
                 .product(name: "Finite", package: "finite"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Random", package: "random"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Tagged", package: "tagged"),
             ]
