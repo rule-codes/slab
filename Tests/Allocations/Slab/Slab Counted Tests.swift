@@ -8,7 +8,7 @@
         static let element: Swift.Int = 7
 
         static func filled() -> Slab<Swift.Int> {
-            var slab = Slab<Swift.Int>(minimumCapacity: 8)
+            var slab = Slab<Swift.Int>(minimumCapacity: .init(clamping: 8))
             do { try slab.insert(3, at: Index<Swift.Int>(0)) } catch {}
             do { try slab.insert(5, at: Self.slot) } catch {}
             return slab
@@ -24,7 +24,7 @@
         @Test
         func `__Slab.init(minimumCapacity:) by hand`() {
             Self.record("__Slab.init(minimumCapacity:)", expected: 2) {
-                Benchmark.consume(Slab<Swift.Int>(minimumCapacity: 8).isEmpty)
+                Benchmark.consume(Slab<Swift.Int>(minimumCapacity: .init(clamping: 8)).isEmpty)
             }
         }
 

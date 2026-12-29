@@ -11,7 +11,7 @@ extension `Slab Tests`.Integration {
 
     @Test
     func `[DS-024]-style L1: count == occupancy == #occupied at every step`() throws {
-        var slab = Slab<Int>(minimumCapacity: 16)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 16))
         let empty0 = slab.isEmpty
         let count0 = Int(clamping: slab.count)
         let occ0 = Int(clamping: slab.occupancy)
@@ -47,7 +47,7 @@ extension `Slab Tests`.Integration {
 
     @Test
     func `[DS-024]-style L2: an index survives other slots' removal (stable index)`() throws {
-        var slab = Slab<Int>(minimumCapacity: 16)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 16))
         let a = try slab.insert(100)
         let b = try slab.insert(200)
         let c = try slab.insert(300)
@@ -74,7 +74,7 @@ extension `Slab Tests`.Integration {
 
     @Test
     func `[DS-024]-style L3: slot reuse after removal`() throws {
-        var slab = Slab<Int>(minimumCapacity: 16)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 16))
         let a = try slab.insert(1)
         _ = try slab.insert(2)
         _ = try slab.remove(at: a)
@@ -91,7 +91,7 @@ extension `Slab Tests`.Integration {
 
     @Test
     func `[DS-024]-style L4: capacity fence and addressed-miss errors`() throws {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
 
         while !slab.isFull() {
 
@@ -102,7 +102,7 @@ extension `Slab Tests`.Integration {
         let vacant = slab.vacancy()
         #expect(vacant == nil)
 
-        var fresh = Slab<Int>(minimumCapacity: 4)
+        var fresh = Slab<Int>(minimumCapacity: .init(clamping: 4))
         let idx: Index<Int> = 0
         #expect(throws: Slab<Int>.Error.vacant) { _ = try fresh.remove(at: idx) }
         #expect(throws: Slab<Int>.Error.vacant) { _ = try fresh.update(at: idx, with: 1) }

@@ -44,13 +44,13 @@ extension __Slab where S: ~Copyable {
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
         self.init(
             column: Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded(
-                minimumCapacity: .zero
+                minimumCapacity: .init(clamping: .zero)
             )
         )
     }
 
     @inlinable
-    public init<E: ~Copyable>(minimumCapacity: Index<E>.Count)
+    public init<E: ~Copyable>(minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded {
         self.init(
             column: Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Slab.Bounded(

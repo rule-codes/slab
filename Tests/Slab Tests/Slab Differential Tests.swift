@@ -13,7 +13,7 @@ extension `Slab Tests`.Integration {
     @Test
     func `600 mixed ops: duplicates, interleaved insert/remove/update/peek, slot reuse`() throws {
         var rng = Random.Splitmix64(seed: 0x5EED_5148_ABCD_0001)
-        var slab = Slab<Int>(minimumCapacity: 64)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 64))
 
         var live: [(index: Index<Int>, value: Int)] = []
 

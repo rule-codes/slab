@@ -25,7 +25,7 @@ struct `Slab Tests` {
 
     @Test
     func `init with minimum capacity`() {
-        let slab = Slab<Int>(minimumCapacity: 10)
+        let slab = Slab<Int>(minimumCapacity: .init(clamping: 10))
         let empty = slab.isEmpty
         let occ = slab.occupancy
         #expect(empty == true)
@@ -34,7 +34,7 @@ struct `Slab Tests` {
 
     @Test
     func `insert at index roundtrip`() throws {
-        var slab = Slab<Int>(minimumCapacity: 3)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 3))
         let index: Index<Int> = 0
         try slab.insert(42, at: index)
 
@@ -51,7 +51,7 @@ struct `Slab Tests` {
 
     @Test
     func `insert auto finds first vacant`() throws {
-        var slab = Slab<Int>(minimumCapacity: 3)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 3))
         let i0 = try slab.insert(10)
         let i1 = try slab.insert(20)
         let i2 = try slab.insert(30)
@@ -70,7 +70,7 @@ struct `Slab Tests` {
 
     @Test
     func `insert occupied throws`() throws {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         let index = try slab.insert(42)
 
         #expect(throws: Slab<Int>.Error.occupied) {
@@ -80,7 +80,7 @@ struct `Slab Tests` {
 
     @Test(arguments: [1, UInt.max])
     func `an index outside the slab throws and changes nothing`(position: UInt) throws {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         try slab.insert(42)
         let outside = Index<Int>(Ordinal(position))
 
@@ -97,7 +97,7 @@ struct `Slab Tests` {
 
     @Test
     func `insert full throws`() throws {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         _ = try slab.insert(42)
 
         #expect(throws: Slab<Int>.Error.full) {
@@ -107,7 +107,7 @@ struct `Slab Tests` {
 
     @Test
     func `remove vacant throws`() {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         let index: Index<Int> = 0
 
         #expect(throws: Slab<Int>.Error.vacant) {
@@ -117,7 +117,7 @@ struct `Slab Tests` {
 
     @Test
     func `update swaps element`() throws {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         let index = try slab.insert(42)
 
         let old = try slab.update(at: index, with: 99)
@@ -129,7 +129,7 @@ struct `Slab Tests` {
 
     @Test
     func `update vacant throws`() {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         let index: Index<Int> = 0
 
         #expect(throws: Slab<Int>.Error.vacant) {
@@ -139,7 +139,7 @@ struct `Slab Tests` {
 
     @Test
     func `peek returns element without removing`() throws {
-        var slab = Slab<Int>(minimumCapacity: 1)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         let index = try slab.insert(42)
 
         let peeked = slab.peek(at: index)
@@ -150,7 +150,7 @@ struct `Slab Tests` {
 
     @Test
     func `peek vacant returns nil`() {
-        let slab = Slab<Int>(minimumCapacity: 1)
+        let slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         let index: Index<Int> = 0
         let peeked = slab.peek(at: index)
         #expect(peeked == nil)
@@ -158,7 +158,7 @@ struct `Slab Tests` {
 
     @Test
     func `vacancy returns first empty slot`() throws {
-        var slab = Slab<Int>(minimumCapacity: 3)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 3))
         let i0 = try slab.insert(10)
         _ = try slab.insert(20)
 
@@ -170,7 +170,7 @@ struct `Slab Tests` {
 
     @Test
     func `isFull when all slots occupied`() throws {
-        var slab = Slab<Int>(minimumCapacity: 2)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 2))
 
         while !slab.isFull() {
 
@@ -184,7 +184,7 @@ struct `Slab Tests` {
 
     @Test
     func `a removal vacates only its slot`() throws {
-        var slab = Slab<Int>(minimumCapacity: 4)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 4))
         try slab.insert(10, at: 0)
         try slab.insert(20, at: 2)
 
@@ -198,7 +198,7 @@ struct `Slab Tests` {
 
     @Test
     func `take gives back the column with its elements`() throws {
-        var slab = Slab<Int>(minimumCapacity: 4)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 4))
         let index = try slab.insert(10)
 
         let rebuilt = __Slab(column: slab.take())
@@ -208,7 +208,7 @@ struct `Slab Tests` {
 
     @Test
     func `slot reuse after removal`() throws {
-        var slab = Slab<Int>(minimumCapacity: 4)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 4))
         let slot = try slab.insert(10)
         _ = try slab.remove(at: slot)
         try slab.insert(20, at: slot)
@@ -218,7 +218,7 @@ struct `Slab Tests` {
 
     @Test
     func `removeAll clears all slots`() throws {
-        var slab = Slab<Int>(minimumCapacity: 3)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 3))
         _ = try slab.insert(10)
         _ = try slab.insert(20)
         _ = try slab.insert(30)
@@ -232,7 +232,7 @@ struct `Slab Tests` {
 
     @Test
     func `drain removes all elements`() throws {
-        var slab = Slab<Int>(minimumCapacity: 3)
+        var slab = Slab<Int>(minimumCapacity: .init(clamping: 3))
         _ = try slab.insert(10)
         _ = try slab.insert(20)
         _ = try slab.insert(30)
