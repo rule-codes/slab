@@ -82,7 +82,7 @@ struct `Slab Tests` {
     func `an index outside the slab throws and changes nothing`(position: UInt) throws {
         var slab = Slab<Int>(minimumCapacity: .init(clamping: 1))
         try slab.insert(42)
-        let outside = Index<Int>(Ordinal(position))
+        let outside = Index<Int>(position)
 
         #expect(throws: Slab<Int>.Error.bounds) { try slab.insert(99, at: outside) }
         #expect(throws: Slab<Int>.Error.vacant) { try slab.remove(at: outside) }
